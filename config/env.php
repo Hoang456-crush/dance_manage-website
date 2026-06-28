@@ -1,0 +1,5 @@
+<?php
+// Define reCAPTCHA keys
+// Replace 'YOUR_RECAPTCHA_SITE_KEY' and 'YOUR_RECAPTCHA_SECRET_KEY' with your actual keys
+define('RECAPTCHA_SITE_KEY', '6LcIKTMtAAAAAKYCKcWXt5lMysBECnSIudNNyUM4');
+define('RECAPTCHA_SECRET_KEY', '6LcIKTMtAAAAAIK_XMiz4fVMVyPe0rQFaaozleyR');
