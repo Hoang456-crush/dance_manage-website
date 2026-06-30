@@ -60,7 +60,7 @@
         </div>
         <div>
           <label for="age" class="block text-sm font-medium text-slate-700 mb-1">Age</label>
-          <input type="number" id="age" name="age" value="<?= htmlspecialchars($current_user['age']) ?>" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" min="5" max="99" required>
+          <input type="number" id="age" name="age" value="<?= htmlspecialchars($current_user['age']) ?>" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" min="7" max="70" required>
         </div>
         <div>
           <label for="style" class="block text-sm font-medium text-slate-700 mb-1">Primary Style</label>
@@ -96,11 +96,12 @@
         <div>
           <label for="current_password" class="block text-sm font-medium text-slate-700 mb-1">Current Password</label>
           <input type="password" id="current_password" name="current_password" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-          <p class="text-xs text-slate-500 mt-1">Required if you have a password. Leave blank if you only use Google to sign in.</p>
+          <p class="text-xs text-slate-500 mt-1">Leave blank if setting a password for the first time (e.g., after signing up with Google).</p>
         </div>
         <div>
           <label for="new_password" class="block text-sm font-medium text-slate-700 mb-1">New Password</label>
           <input type="password" id="new_password" name="new_password" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required>
+          <p class="text-xs text-slate-500 mt-1">Must be at least 8 characters and contain a special character.</p>
         </div>
         <div>
           <label for="confirm_password" class="block text-sm font-medium text-slate-700 mb-1">Confirm New Password</label>

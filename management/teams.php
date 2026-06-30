@@ -8,6 +8,7 @@
     <h3 class="font-bold text-lg mb-4">Create New Team</h3>
     <form method="POST" action="index.php" class="space-y-4">
       <input type="hidden" name="action" value="create_team">
+      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
       
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1">Team Name</label>

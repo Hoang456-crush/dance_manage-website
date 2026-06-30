@@ -45,11 +45,11 @@
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
-          <input type="text" name="username" value="director_sarah" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+          <input type="text" name="username" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Enter your username" required />
         </div>
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-          <input type="password" name="password" value="password123" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+          <input type="password" name="password" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Enter your password" required />
         </div>
         <div class="flex justify-center">
             <div class="g-recaptcha" data-sitekey="<?= RECAPTCHA_SITE_KEY ?>"></div>
@@ -57,14 +57,6 @@
         <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition-colors mt-2">
           Secure Login
         </button>
-        <div class="mt-4 p-3 bg-slate-50 text-xs text-slate-500 rounded-lg border border-slate-100">
-          <p class="font-semibold mb-1">Demo Accounts (PW: password123):</p>
-          <ul class="list-disc pl-4 space-y-1">
-            <li>director_sarah (Director)</li>
-            <li>coach_mike (Coach)</li>
-            <li>artist_tom (Artist)</li>
-          </ul>
-        </div>
         
         <!-- Google Login Divider -->
         <div class="relative mt-6">
@@ -112,6 +104,7 @@
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
             <input type="password" name="password" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+            <p class="text-xs text-slate-500 mt-1">Must be at least 8 characters and contain a special character.</p>
           </div>
           <div class="col-span-2">
             <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
@@ -126,7 +119,7 @@
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Age</label>
-            <input type="number" name="age" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="25" min="5" max="99" required />
+            <input type="number" name="age" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="25" min="7" max="70" required />
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Primary Style</label>

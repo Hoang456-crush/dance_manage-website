@@ -19,7 +19,8 @@ generateCsrfToken();
 // Load PHPMailer
 require_once __DIR__ . '/vendor/autoload.php';
 
-$page = $_GET['page'] ?? 'dashboard';
+// Sanitize page parameter to prevent directory traversal. This adds defense-in-depth to the whitelist check.
+$page = basename($_GET['page'] ?? 'dashboard');
 $users = fetchUsers($pdo);
 $activities = fetchActivities($pdo);
 $teams = fetchTeams($pdo);
@@ -122,36 +123,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         <div class="flex-1 overflow-auto p-4 md:p-8">
             
                 <?php
-                $allowed_pages = ['dashboard', 'feed', 'profile', 'roster', 'attendance', 'injuries', 'teams', 'otp_verify', 'authorization'];
-                if (in_array($page, $allowed_pages)) {
-                    if ($page === 'attendance') {
-                        include __DIR__ . '/management/attendance.php';
-                    } elseif ($page === 'authorization') {
-                        if (in_array($current_user['role'], ['director', 'coach'])) {
-                            include __DIR__ . "/{$page}.php";
-                        } else {
-                            include __DIR__ . '/shared/feed.php'; // Fallback for unauthorized access
-                        }
-                    } elseif (in_array($page, ['roster', 'injuries', 'teams'])) {
-                        if (in_array($current_user['role'], ['director', 'coach'])) {
-                            include __DIR__ . "/management/{$page}.php";
-                        } else {
-                            if ($page === 'teams') {
-                                include __DIR__ . '/artist/teams.php';
-                            } else {
-                                include __DIR__ . '/artist/dashboard.php';
-                            }
-                        }
-                    } elseif ($page === 'dashboard') {
-                        if (in_array($current_user['role'], ['director', 'coach'])) {
-                            include __DIR__ . '/management/dashboard.php';
-                        } else {
-                            include __DIR__ . '/artist/dashboard.php';
-                        }
+                // --- Secure & Declarative Routing ---
+                $is_manager = in_array($current_user['role'], ['director', 'coach']);
+                $is_director = $current_user['role'] === 'director';
+
+                $page_map = [
+                    // Shared pages
+                    'feed' => 'shared/feed.php',
+                    'profile' => 'shared/profile.php',
+                    'otp_verify' => 'shared/otp_verify.php',
+
+                    // Role-based dashboard
+                    'dashboard' => $is_manager ? 'management/dashboard.php' : 'artist/dashboard.php',
+
+                    // Role-based teams page
+                    'teams' => $is_manager ? 'management/teams.php' : 'artist/teams.php',
+
+                    // Artist-specific pages
+                    'attendance' => $is_manager ? 'management/attendance.php' : 'artist/attendance.php', // Assuming artists have a view
+
+                    // Manager-only pages
+                    'roster' => $is_manager ? 'management/roster.php' : 'artist/dashboard.php', // Fallback to dashboard
+                    'injuries' => $is_manager ? 'management/injuries.php' : 'artist/dashboard.php', // Fallback to dashboard
+
+                    // Director-only pages
+                    'authorization' => $is_director ? 'authorization.php' : 'shared/feed.php', // Fallback to feed
+                ];
+
+                // Check if the requested page is defined in our map
+                if (array_key_exists($page, $page_map)) {
+                    $file_to_include = $page_map[$page];
+                    // Final check to ensure the resolved file exists before including
+                    if (file_exists(__DIR__ . '/' . $file_to_include)) {
+                        include __DIR__ . '/' . $file_to_include;
                     } else {
-                        include __DIR__ . "/shared/{$page}.php";
+                        // Fallback if a file is misconfigured in the map
+                        include __DIR__ . ($is_manager ? '/management/dashboard.php' : '/artist/dashboard.php');
                     }
                 } else {
+                    // Default to the user's dashboard if the page is not in the map
                     if (in_array($current_user['role'], ['director', 'coach'])) {
                         include __DIR__ . '/management/dashboard.php';
                     } else {

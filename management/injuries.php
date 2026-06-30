@@ -6,6 +6,7 @@
     <h3 class="font-bold text-lg mb-4">Log New Injury</h3>
     <form method="POST" action="index.php" class="space-y-4">
       <input type="hidden" name="action" value="add_injury">
+      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
       <div class="grid md:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">Select Artist</label>

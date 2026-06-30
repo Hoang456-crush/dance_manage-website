@@ -27,13 +27,13 @@ function fetchUsers(PDO $pdo): array
 function fetchActivities(PDO $pdo): array
 {
   $activities = [];
-  $statement = $pdo->query('SELECT id, author, role, content, image, created_at AS date FROM activities ORDER BY created_at DESC, id DESC');
+  $statement = $pdo->query('SELECT id, author, role, content, image, created_at FROM activities ORDER BY created_at DESC, id DESC');
   foreach ($statement->fetchAll() as $row) {
     $row['comments'] = [];
     $activities[(int)$row['id']] = $row;
   }
 
-  $commentsStatement = $pdo->query('SELECT activity_id, author, role, content, image, created_at AS date FROM activity_comments ORDER BY created_at ASC, id ASC');
+  $commentsStatement = $pdo->query('SELECT id, user_id, activity_id, author, role, content, image, created_at FROM activity_comments ORDER BY created_at ASC, id ASC');
   foreach ($commentsStatement->fetchAll() as $comment) {
     $actId = (int)$comment['activity_id'];
     if (isset($activities[$actId])) {

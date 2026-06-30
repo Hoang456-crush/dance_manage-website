@@ -26,7 +26,7 @@
               <?= htmlspecialchars($activity['role']) ?>
             </span>
           </div>
-          <span class="text-xs text-slate-400"><?= date('M j, Y', strtotime($activity['date'])) ?></span>
+          <span class="text-xs text-slate-400"><?= date('M j, Y', strtotime($activity['created_at'])) ?></span>
         </div>
       
       <?php if (!empty($activity['image'])): ?>
@@ -42,14 +42,24 @@
             <div class="space-y-3 mb-4">
               <?php foreach ($activity['comments'] as $comment): ?>
                 <div class="bg-slate-50 p-3 rounded-lg text-sm">
-                  <div class="flex justify-between items-start mb-1">
+                  <div class="flex justify-between items-center mb-1">
                     <div>
                       <span class="font-semibold text-slate-800"><?= htmlspecialchars($comment['author']) ?></span>
                       <span class="ml-2 text-xs px-2 py-0.5 rounded-full capitalize <?= $comment['role'] === 'artist' ? 'bg-emerald-100 text-emerald-700' : ($comment['role'] === 'director' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700') ?>">
                         <?= htmlspecialchars($comment['role']) ?>
                       </span>
                     </div>
-                    <span class="text-xs text-slate-400"><?= date('M j, Y g:i A', strtotime($comment['date'])) ?></span>
+                    <div class="flex items-center space-x-3">
+                      <span class="text-xs text-slate-400"><?= date('M j, Y g:i A', strtotime($comment['created_at'])) ?></span>
+                      <?php if ($currentUserId === (int)$comment['user_id']): ?>
+                        <form method="POST" action="index.php" onsubmit="return confirm('Are you sure you want to delete this comment?');" class="inline-block leading-none">
+                            <input type="hidden" name="action" value="delete_comment">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                            <input type="hidden" name="comment_id" value="<?= $comment['id'] ?>">
+                            <button type="submit" class="text-xs text-red-500 hover:text-red-700 hover:underline" title="Delete comment"><i class="fas fa-trash"></i></button>
+                        </form>
+                      <?php endif; ?>
+                    </div>
                   </div>
                   <p class="text-slate-600"><?= nl2br(htmlspecialchars($comment['content'])) ?></p>
                   <?php if (!empty($comment['image'])): ?>

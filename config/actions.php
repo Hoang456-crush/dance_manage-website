@@ -4,6 +4,19 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
+// Helper function to validate password strength
+function validatePassword(string $password): ?string
+{
+    if (strlen($password) < 8) {
+        return 'Password must be at least 8 characters long.';
+    }
+    // Check for at least one special character.
+    if (!preg_match('/[^a-zA-Z\d]/', $password)) {
+        return 'Password must contain at least one special character.';
+    }
+    return null; // Password is valid
+}
+
 // Helper function for file uploads
 function handleFileUpload(array $file, string $subDir = ''): ?string
 {
@@ -24,10 +37,19 @@ function handleFileUpload(array $file, string $subDir = ''): ?string
 
     // Generate a unique filename to prevent collisions
     $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     $filename = time() . '_' . uniqid() . '.' . $extension;
     $targetPath = $uploadDir . $filename;
 
     // Basic file type validation (can be expanded for more security)
+    // Layer 1: Strict Extension Whitelist
+    $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    if (!in_array($extension, $allowed_extensions)) {
+        error_log("Invalid file extension uploaded: " . $extension);
+        return null;
+    }
+
+    // Layer 2: MIME Type validation using file content (Magic Bytes)
     $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mimeType = finfo_file($finfo, $file['tmp_name']);
@@ -35,10 +57,12 @@ function handleFileUpload(array $file, string $subDir = ''): ?string
 
     if (!in_array($mimeType, $allowedMimeTypes)) {
         error_log("Invalid file type uploaded: " . $mimeType);
+        error_log("MIME type mismatch. Extension: $extension, Actual MIME: " . $mimeType);
         return null;
     }
 
     // Basic file size validation (e.g., max 5MB)
+    // Layer 3: File size validation (e.g., max 5MB)
     $maxFileSize = 5 * 1024 * 1024; // 5 MB
     if ($file['size'] > $maxFileSize) {
         error_log("File size too large: " . $file['size']);
@@ -46,6 +70,12 @@ function handleFileUpload(array $file, string $subDir = ''): ?string
     }
 
     return move_uploaded_file($file['tmp_name'], $targetPath) ? 'public/uploads/' . (!empty($subDir) ? $subDir . '/' : '') . $filename : null;
+    // Layer 4: Move the file and set secure, non-executable permissions
+    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+        chmod($targetPath, 0644); // Set permissions to read/write for owner, read-only for others.
+        return 'public/uploads/' . (!empty($subDir) ? $subDir . '/' : '') . $filename;
+    }
+    return null;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -100,9 +130,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    // Password strength validation
+    $passwordError = validatePassword($password);
+    if ($passwordError) {
+        $_SESSION['error_message'] = $passwordError;
+        header('Location: index.php');
+        $_SESSION['last_auth_form'] = 'signup';
+        exit;
+    }
+
     // Server-side age validation to match HTML min/max
-    if ($age < 5 || $age > 70) {
-        $_SESSION['error_message'] = 'Age must be between 5 and 70.';
+    if ($age < 7 || $age > 70) {
+        $_SESSION['error_message'] = 'Age must be between 7 and 70.';
         header('Location: index.php');
         $_SESSION['last_auth_form'] = 'signup';
         exit;
@@ -232,8 +271,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         // More specific validation
-        if ($age < 5 || $age > 99) {
-            $_SESSION['error_message'] = 'Age must be between 5 and 99.';
+        if ($age < 7 || $age > 70) {
+            $_SESSION['error_message'] = 'Age must be between 7 and 70.';
             header('Location: index.php?page=profile');
             exit;
         }
@@ -297,6 +336,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($new_password !== $confirm_password) {
             $_SESSION['error_message'] = 'New password and confirmation do not match.';
+            header('Location: index.php?page=profile');
+            exit;
+        }
+
+        // Password strength validation for the new password
+        $passwordError = validatePassword($new_password);
+        if ($passwordError) {
+            $_SESSION['error_message'] = $passwordError;
             header('Location: index.php?page=profile');
             exit;
         }
@@ -397,6 +444,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
     break;
 
+    case 'delete_comment':
+    $currentUserId = getCurrentUserId();
+    $commentId = filter_var($_POST['comment_id'] ?? 0, FILTER_VALIDATE_INT);
+
+    if ($currentUserId && $commentId > 0) {
+        // The WHERE clause with user_id is a security measure to ensure a user can only delete their own comments.
+        $statement = $pdo->prepare('DELETE FROM activity_comments WHERE id = :id AND user_id = :user_id');
+        $statement->execute([
+            ':id' => $commentId,
+            ':user_id' => $currentUserId
+        ]);
+
+        if ($statement->rowCount() > 0) {
+            $_SESSION['success_message'] = 'Comment deleted successfully.';
+        } else {
+            $_SESSION['error_message'] = 'Could not delete comment. You may not have permission or it was already removed.';
+        }
+    } else {
+        $_SESSION['error_message'] = 'Invalid request to delete comment.';
+    }
+    header('Location: index.php?page=feed');
+    exit;
+    break;
+
     case 'create_team':
     if (!$current_user || !in_array($current_user['role'], ['director', 'coach'])) {
         $_SESSION['error_message'] = 'You are not authorized to create teams.';
@@ -422,6 +493,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         $_SESSION['success_message'] = 'Team created successfully!';
+    } else {
+        $_SESSION['error_message'] = 'Team name cannot be empty.';
     }
     header('Location: index.php?page=teams');
     exit;
@@ -435,7 +508,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $date = $_POST['date'] ?? '';
     $activity = trim($_POST['activity'] ?? '');
-    $artist_id = filter_var($_POST['artist_id'] ?? null, FILTER_VALIDATE_INT);
+    // Use FILTER_NULL_ON_FAILURE to correctly handle the "-- Entire Group --" option (empty value).
+    // This converts an empty string or invalid integer to NULL, satisfying the database schema.
+    $artist_id = filter_var($_POST['artist_id'] ?? null, FILTER_VALIDATE_INT, ['flags' => FILTER_NULL_ON_FAILURE]);
     
     if (!empty($date) && !empty($activity)) {
         $statement = $pdo->prepare('INSERT INTO schedules (date, activity, artist_id, progress, status) VALUES (:date, :activity, :artist_id, 0, "Scheduled")');
@@ -459,8 +534,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     $schedule_id = filter_var($_POST['schedule_id'] ?? 0, FILTER_VALIDATE_INT);
+    
+    // Sanitize and validate progress to be within the 0-100 range.
     $progress = filter_var($_POST['progress'] ?? 0, FILTER_VALIDATE_INT);
+    if ($progress === false || $progress < 0 || $progress > 100) {
+        $progress = 0; // Default to 0 on invalid input.
+    }
+
+    // Sanitize status to ensure it's one of the allowed ENUM values.
     $status = $_POST['status'] ?? 'Scheduled';
+    if (!in_array($status, ['Scheduled', 'In Progress', 'Completed'])) {
+        $status = 'Scheduled';
+    }
 
     if ($schedule_id > 0) {
         $statement = $pdo->prepare('UPDATE schedules SET progress = :progress, status = :status WHERE id = :id');

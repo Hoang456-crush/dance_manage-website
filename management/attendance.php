@@ -22,6 +22,7 @@
           <form method="POST" action="index.php" class="inline">
             <input type="hidden" name="action" value="mark_attendance">
             <input type="hidden" name="target_id" value="<?= $artist['id'] ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
             <input type="hidden" name="present" value="1">
             <button type="submit" class="flex items-center px-4 py-2 bg-emerald-100 text-emerald-700 rounded-lg hover:bg-emerald-200 transition font-medium">
               <i class="fas fa-check mr-2"></i> Present
@@ -30,6 +31,7 @@
           <form method="POST" action="index.php" class="inline">
             <input type="hidden" name="action" value="mark_attendance">
             <input type="hidden" name="target_id" value="<?= $artist['id'] ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
             <input type="hidden" name="present" value="0">
             <button type="submit" class="flex items-center px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition font-medium">
               <i class="fas fa-times mr-2"></i> Absent
@@ -101,6 +103,7 @@
                           <span class="font-medium"><?= htmlspecialchars($app['artist_name']) ?></span> requested to join
                           <form method="POST" action="index.php" class="flex gap-2 mt-1">
                             <input type="hidden" name="action" value="handle_application">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                             <input type="hidden" name="application_id" value="<?= $app['id'] ?>">
                             <button type="submit" name="status" value="accepted" class="text-green-600 hover:underline font-bold">Accept</button>
                             <button type="submit" name="status" value="rejected" class="text-red-600 hover:underline">Reject</button>
@@ -126,6 +129,7 @@
                         <?php if ($my_app['status'] === 'pending'): ?>
                           <form method="POST" action="index.php" class="inline">
                             <input type="hidden" name="action" value="withdraw_application">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                             <input type="hidden" name="application_id" value="<?= $my_app['id'] ?>">
                             <button type="submit" class="text-xs text-red-500 hover:text-red-700 hover:underline font-medium">Withdraw</button>
                           </form>
@@ -135,6 +139,7 @@
                       <?php if ((int)$schedule['artist_id'] !== $currentUserId): ?>
                         <form method="POST" action="index.php">
                           <input type="hidden" name="action" value="apply_schedule">
+                          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                           <input type="hidden" name="schedule_id" value="<?= $schedule['id'] ?>">
                           <button type="submit" class="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded hover:bg-indigo-200 transition shadow-sm">Join</button>
                         </form>
@@ -166,6 +171,7 @@
       </div>
       <form method="POST" action="index.php">
         <input type="hidden" name="action" value="update_schedule">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
         <input type="hidden" name="schedule_id" id="modal_schedule_id" value="">
         
         <div class="mb-4">
@@ -201,6 +207,7 @@
       </div>
       <form method="POST" action="index.php">
         <input type="hidden" name="action" value="create_schedule">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
         
         <div class="mb-4">
           <label class="block text-sm font-medium text-slate-700 mb-1">Date</label>
